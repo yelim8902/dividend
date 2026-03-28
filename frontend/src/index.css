@@ -1,0 +1,167 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green:   #00ff41;
+  --cyan:    #00d4ff;
+  --gold:    #ffd700;
+  --red:     #ff0055;
+  --orange:  #ff8800;
+  --bg:      #060c06;
+  --surface: #0d1a0d;
+  --border:  rgba(0,255,65,0.15);
+  --border-bright: rgba(0,255,65,0.5);
+  --muted:   rgba(0,255,65,0.4);
+  --dim:     rgba(0,255,65,0.2);
+}
+
+body {
+  background: var(--bg);
+  color: var(--green);
+  font-family: 'JetBrains Mono', monospace;
+  overflow-x: hidden;
+}
+
+#root { width: 100%; }
+
+/* ── 타이포그래피 ── */
+.t-label   { font-size: 10px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; }
+.t-value   { font-size: 24px; font-weight: 700; }
+.t-sub     { font-size: 12px; color: var(--muted); }
+.t-green   { color: var(--green); }
+.t-cyan    { color: var(--cyan); }
+.t-gold    { color: var(--gold); }
+.t-red     { color: var(--red); }
+.t-dim     { color: var(--dim); }
+
+.glow-green { text-shadow: 0 0 12px var(--green); }
+.glow-gold  { text-shadow: 0 0 12px var(--gold), 0 0 24px rgba(255,215,0,0.3); }
+.glow-cyan  { text-shadow: 0 0 12px var(--cyan); }
+
+/* ── 카드 ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  transition: border-color 0.2s;
+}
+.card-hover:hover { border-color: var(--border-bright); }
+.card-active {
+  border-color: var(--green) !important;
+  background: rgba(0,255,65,0.06) !important;
+  box-shadow: 0 0 20px rgba(0,255,65,0.1);
+}
+
+/* ── 버튼 ── */
+.btn {
+  background: transparent;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  padding: 10px 24px;
+  transition: all 0.2s;
+}
+.btn:hover:not(:disabled) { background: rgba(0,255,65,0.08); box-shadow: 0 0 16px rgba(0,255,65,0.3); }
+.btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.btn-gold  { border-color: var(--gold); color: var(--gold); }
+.btn-gold:hover:not(:disabled) { background: rgba(255,215,0,0.08); box-shadow: 0 0 16px rgba(255,215,0,0.3); }
+.btn-cyan  { border-color: var(--cyan); color: var(--cyan); }
+.btn-cyan:hover:not(:disabled) { background: rgba(0,212,255,0.08); box-shadow: 0 0 16px rgba(0,212,255,0.3); }
+.btn-sm { padding: 6px 14px; font-size: 11px; letter-spacing: 1px; }
+.btn-lg { padding: 14px 40px; font-size: 13px; letter-spacing: 3px; }
+
+/* ── 인풋 ── */
+.input {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border);
+  color: var(--green);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.input:focus { border-color: var(--green); }
+.input::placeholder { color: var(--dim); }
+
+/* ── 그리드 배경 ── */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(0,255,65,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,65,0.02) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ── 구분선 ── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+/* ── 뱃지 ── */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  border: 1px solid;
+}
+
+/* ── 진행 바 ── */
+.progress { height: 6px; background: rgba(0,255,65,0.08); border-radius: 3px; overflow: hidden; }
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+  box-shadow: 0 0 8px rgba(0,255,65,0.4);
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+
+/* ── 애니메이션 ── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.fade-up { animation: fadeUp 0.4s ease-out forwards; }
+
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.6; }
+}
+.pulse { animation: pulse 2s ease-in-out infinite; }
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.blink { animation: blink 1s step-end infinite; }
+
+@keyframes countUp { from { opacity:0; transform:scale(0.9); } to { opacity:1; transform:scale(1); } }
+.count-up { animation: countUp 0.5s ease-out forwards; }
+
+/* ── 매트릭스 배경 ── */
+.matrix-char {
+  position: absolute;
+  color: rgba(0,255,65,0.07);
+  font-size: 12px;
+  pointer-events: none;
+  user-select: none;
+  animation: matrixFall linear infinite;
+  white-space: pre;
+  line-height: 1.8;
+}
+@keyframes matrixFall {
+  0%   { transform: translateY(-100vh); opacity: 0.8; }
+  90%  { opacity: 0.3; }
+  100% { transform: translateY(100vh); opacity: 0; }
+}
+
+/* ── 스크롤바 ── */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,255,65,0.2); border-radius: 2px; }
+
+/* ── recharts ── */
+.recharts-text tspan { fill: rgba(0,255,65,0.4) !important; font-family: 'JetBrains Mono',monospace !important; font-size: 10px !important; }
+.recharts-cartesian-grid line { stroke: rgba(0,255,65,0.06) !important; }
+.recharts-tooltip-wrapper * { font-family: 'JetBrains Mono',monospace !important; }
