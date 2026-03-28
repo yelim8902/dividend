@@ -8,6 +8,7 @@ import LifeEvents from './components/LifeEvents';
 import FreedomDashboard from './components/FreedomDashboard';
 import DividendCalendar from './components/DividendCalendar';
 import SimulationChart from './components/SimulationChart';
+import AiAnalysis from './components/AiAnalysis';
 import './App.css';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
@@ -274,6 +275,18 @@ export default function App() {
               </Section>
               <Section num="07" title="배당 캘린더" sub="월별 배당 수령 시기">
                 <DividendCalendar selectedTickers={selected} stocksData={result?.stocks || allStocks} />
+              </Section>
+
+              <Section num="08" title="AI 포트폴리오 분석" sub="Claude AI가 내 상황에 맞춰 분석해드립니다">
+                <AiAnalysis
+                  tickers={selected}
+                  autoStats={autoStats}
+                  invest={invest}
+                  goal={goal}
+                  freedomResult={freedomResult}
+                  simResult={result}
+                  lifeEvents={lifeEvents}
+                />
               </Section>
             </motion.div>
           )}

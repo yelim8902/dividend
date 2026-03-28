@@ -2,8 +2,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
-import functools
 import time
+import os
+from dotenv import load_dotenv
+import anthropic
+
+load_dotenv()
 
 from data.fetch_data import fetch_all_stocks, fetch_price_history, DIVIDEND_STOCKS
 from portfolio.optimize import (
@@ -60,6 +64,19 @@ class FreedomRequest(BaseModel):
     dividend_growth_rate: float = 5.0
     annual_return: float = 0.08
     tax_rate: float = 0.154
+
+class AnalyzeRequest(BaseModel):
+    tickers: list[str]
+    dividend_yield: float        # % (예: 4.2)
+    dividend_growth_rate: float  # % (예: 5.0)
+    initial_capital: float       # 원
+    monthly_contrib: float       # 원
+    target_income: float         # 원 (목표 월 배당)
+    freedom_years: Optional[int] = None   # 달성 예상 년수 (None = 미달성)
+    freedom_months: Optional[int] = None
+    final_portfolio: Optional[float] = None
+    final_monthly_div: Optional[float] = None
+    life_events: Optional[list] = []
 
 
 # ── 엔드포인트 ─────────────────────────────────────
@@ -183,6 +200,61 @@ def freedom_calc(req: FreedomRequest):
     )
 
     return {**result, "required_capital": required}
+
+
+@app.post("/api/analyze")
+def analyze(req: AnalyzeRequest):
+    """Claude AI가 포트폴리오 분석 및 맞춤 조언 생성"""
+    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    if not api_key:
+        return {"analysis": "⚠ AI 분석을 사용하려면 ANTHROPIC_API_KEY를 설정해주세요.", "available": False}
+
+    # 경제적 자유 달성 여부
+    if req.freedom_years is not None and req.freedom_years <= 40:
+        freedom_str = f"{req.freedom_years}년 {req.freedom_months or 0}개월 후 달성 가능"
+    else:
+        freedom_str = "현재 조건으로는 40년 내 달성이 어렵습니다"
+
+    # 인생 이벤트 요약
+    events_str = ""
+    if req.life_events:
+        events_str = "\n".join([f"- {e.get('label','이벤트')} ({e.get('year','?')}년차, {e.get('type','?')})" for e in req.life_events])
+    else:
+        events_str = "없음"
+
+    prompt = f"""당신은 배당주 투자 전문가입니다. 아래 사용자의 포트폴리오를 분석하고 한국어로 친근하게 조언해주세요.
+
+## 포트폴리오 정보
+- 선택 종목: {', '.join(req.tickers)}
+- 평균 배당수익률: {req.dividend_yield:.2f}%
+- 평균 배당성장률(DGR): {req.dividend_growth_rate:.1f}%/년
+- 초기 투자금: {req.initial_capital/10000:.0f}만원
+- 월 적립금: {req.monthly_contrib/10000:.0f}만원
+- 목표 월 배당금: {req.target_income/10000:.0f}만원 (세후)
+- 경제적 자유 달성: {freedom_str}
+- 최종 포트폴리오 가치: {(req.final_portfolio or 0)/100000000:.1f}억원
+- 달성 시 월 배당금: {(req.final_monthly_div or 0)/10000:.0f}만원
+
+## 인생 이벤트
+{events_str}
+
+다음 순서로 분석해주세요 (총 250자 내외, 이모지 적극 사용):
+1. 포트폴리오 구성 한 줄 평가
+2. 경제적 자유 달성 가능성과 핵심 조언 1가지
+3. 인생 이벤트가 있다면 그 영향과 대응책
+
+친근하고 솔직하게, 전문 용어는 쉽게 풀어서 써주세요."""
+
+    try:
+        client = anthropic.Anthropic(api_key=api_key)
+        message = client.messages.create(
+            model="claude-sonnet-4-6",
+            max_tokens=600,
+            messages=[{"role": "user", "content": prompt}]
+        )
+        return {"analysis": message.content[0].text, "available": True}
+    except Exception as e:
+        return {"analysis": f"AI 분석 중 오류가 발생했습니다: {str(e)}", "available": False}
 
 
 @app.get("/api/health")
